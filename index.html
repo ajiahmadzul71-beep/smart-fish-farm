@@ -138,7 +138,7 @@ canvas{width:100%;height:240px;display:block}
 </div>
 <div class="box glass">
   <h3>&#128229; Data Sensor</h3>
-  <div style="font-size:12px">Satu baris per menit, sampai 24 jam terakhir.</div>
+  <div style="font-size:12px">Satu baris per menit, sampai 12 jam terakhir.</div>
   <button class="utama" style="background:linear-gradient(135deg,#10b981,#047857);border-color:#6ee7b7" onclick="unduh()">&#11015;&#65039; DOWNLOAD EXCEL</button>
 </div>
 <div class="box glass">
@@ -146,6 +146,7 @@ canvas{width:100%;height:240px;display:block}
   <div id="log" style="display:none;margin-top:8px"></div>
 </div>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>
 var D=null;
 for(var n=1;n<=10;n++)el('dur').add(new Option(n+' detik',n));
@@ -158,7 +159,35 @@ function lama(s){
   return (m?m+' mnt ':'')+d+' dtk';
 }
 function jamHP(){return Math.floor(Date.now()/1000)-new Date().getTimezoneOffset()*60}
-function ambil(u){return fetch(u,{cache:'no-store'})}
+// ---- jembatan MQTT: pengganti fetch ke ESP32 ----
+var TUNGGU={},nomor=0,awalan=Math.random().toString(36).slice(2,8);
+function simpanan(k,tanya){
+  var v=localStorage.getItem(k);
+  if(!v){v=(prompt(tanya)||'').trim();localStorage.setItem(k,v)}
+  return v;
+}
+var HOST=simpanan('ff_host','Alamat broker EMQX (xxxx.emqxsl.com)');
+var klien=mqtt.connect('wss://'+HOST+':8084/mqtt',{username:simpanan('ff_user','Username'),password:simpanan('ff_pass','Password')});
+var siap=new Promise(function(ok){
+  klien.on('connect',function(){klien.subscribe('fishfarm/jawab',ok)});
+});
+klien.on('error',function(e){
+  if(/authoriz|password/i.test(e.message)){localStorage.clear();klien.end();alert('Login salah, muat ulang halaman')}
+});
+klien.on('message',function(t,m){
+  var s=m.toString(),a=s.indexOf('|'),b=s.indexOf('|',a+1),q=TUNGGU[s.slice(0,a)];
+  if(!q)return;
+  q.isi+=s.slice(b+1);
+  if(s.slice(a+1,b)==='1'){clearTimeout(q.waktu);delete TUNGGU[s.slice(0,a)];q.ok(q.isi)}
+});
+function ambil(u){
+  return siap.then(function(){return new Promise(function(ok,batal){
+    var id=awalan+(++nomor);
+    TUNGGU[id]={isi:'',ok:function(x){ok({text:function(){return Promise.resolve(x)},json:function(){return Promise.resolve(JSON.parse(x))}})},
+      waktu:setTimeout(function(){delete TUNGGU[id];batal()},u==='/export'?30000:8000)};
+    klien.publish('fishfarm/minta',id+'|'+u);
+  })});
+}
 function kirim(u){ambil(u).then(muat).catch(gagal)}
 function gagal(){isi('konek','\ud83d\udd34 Koneksi terputus, mencoba lagi...')}
 function simpan(list){

@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#a5ecf5">
+<title>Smart Fish Farm</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:-apple-system,system-ui,sans-serif;color:#083b5c;margin:0;padding:14px;min-height:100vh;background:#8fdcee}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(180deg,#e3fbff,#a5ecf5 35%,#6fd0e8 70%,#5ab4ec)}
+.bg i{position:absolute;bottom:-60px;border-radius:50%;border:1px solid #fff;background:radial-gradient(circle at 30% 30%,#fff,rgba(255,255,255,.15) 60%);animation:naik 16s linear infinite}
+.bg i:nth-child(1){left:7%;width:34px;height:34px}
+.bg i:nth-child(2){left:28%;width:16px;height:16px;animation-delay:-5s}
+.bg i:nth-child(3){left:55%;width:48px;height:48px;animation-delay:-9s;animation-duration:22s}
+.bg i:nth-child(4){left:76%;width:22px;height:22px;animation-delay:-2s}
+.bg i:nth-child(5){left:91%;width:38px;height:38px;animation-delay:-12s}
+@keyframes naik{to{transform:translate(20px,-115vh)}}
+.wrap{max-width:720px;margin:auto}
+.glass{border-radius:28px;background:linear-gradient(135deg,rgba(255,255,255,.72),rgba(255,255,255,.34) 50%,rgba(255,255,255,.55));
+-webkit-backdrop-filter:blur(16px) saturate(180%);backdrop-filter:blur(16px) saturate(180%);
+border:1px solid rgba(255,255,255,.8);
+box-shadow:inset 1px 1px 2px #fff,inset 0 0 20px rgba(255,255,255,.35),0 10px 28px rgba(8,90,130,.18)}
+h2{text-align:center;margin:6px 0 2px;letter-spacing:.5px}
+h3{margin:0 0 12px;font-size:15px}
+.sub{text-align:center;font-size:12px;margin-bottom:12px}
+.box{padding:18px;margin-bottom:14px}
+.kolam{position:relative;height:170px;overflow:hidden;margin-bottom:14px;border-radius:30px;border:2px solid #fff;box-shadow:0 10px 28px rgba(8,90,130,.25);background:linear-gradient(#7de0f5,#1d8fd1);transition:background 1s}
+.kolam.keruh{background:linear-gradient(#c9d39a,#7c7a45)}
+.ikan{position:absolute;font-size:32px;animation:renang 11s ease-in-out infinite alternate}
+@keyframes renang{0%{left:4%;transform:scaleX(-1)}48%{transform:scaleX(-1)}52%{transform:scaleX(1)}100%{left:84%;transform:scaleX(1)}}
+.papan{position:absolute;left:12px;right:12px;bottom:12px;padding:10px 14px;border-radius:20px}
+.papan b{display:block;font-size:17px}
+.papan span{font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:14px}
+.card{padding:12px 4px;text-align:center;font-size:12px;font-weight:700;border-radius:24px}
+.cincin{width:82px;height:82px;margin:8px auto;border-radius:50%;display:flex;align-items:center;justify-content:center;background:conic-gradient(var(--w,#0ea5e9) var(--p,0%),rgba(8,59,92,.12) 0)}
+.cincin div{width:66px;height:66px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:18px}
+.cincin small{font-size:10px;font-weight:400}
+.lencana{display:inline-block;padding:3px 10px;border-radius:99px;font-size:11px;background:#d1fae5;color:#065f46}
+.lencana.awas{background:#ffe4e6;color:#9f1239}
+.tengah{display:flex;gap:16px;align-items:center}
+.tengah .cincin{width:124px;height:124px;margin:0;flex:none}
+.tengah .cincin div{width:104px;height:104px;font-size:28px}
+.besar{font-size:19px;font-weight:800}
+button,input,select{font:inherit;color:#083b5c;border-radius:999px;border:1px solid #fff;background:rgba(255,255,255,.7);box-shadow:inset 0 1px 1px #fff,0 4px 12px rgba(8,90,130,.18);padding:11px 16px}
+input,select{color-scheme:light;min-width:0;flex:1}
+button{font-weight:700;transition:transform .15s}
+button:active{transform:scale(.95)}
+.utama{width:100%;margin-top:16px;padding:15px;color:#fff;border:1px solid #fdba74;background:linear-gradient(135deg,#fb923c,#f43f5e)}
+.baris{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;font-size:13px}
+.chips button{padding:9px 14px}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.info div{padding:12px;border-radius:20px;background:rgba(255,255,255,.6);border:1px solid #fff;font-size:11px}
+.info i{font-style:normal;font-size:24px;display:block}
+.info b{display:block;font-size:16px;margin-top:2px}
+canvas{width:100%;height:240px;display:block}
+.leg{text-align:center;font-size:12px;font-weight:700;margin-top:6px}
+.leg span{margin:0 6px}
+.log{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid rgba(8,59,92,.12);font-size:13px}
+.log i{font-style:normal;width:34px;height:34px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.log b{flex:1}
+.log span{font-size:11px}
+</style>
+</head>
+<body>
+<div class="bg"><i></i><i></i><i></i><i></i><i></i></div>
+<div class="wrap">
+<h2>&#128031; SMART FISH FARM</h2>
+<div class="sub" id="konek">Menghubungkan...</div>
+<div class="kolam" id="kolam">
+  <div class="ikan" style="top:12px">&#128032;</div>
+  <div class="ikan" style="top:48px;animation-delay:-4s;animation-duration:14s">&#128031;</div>
+  <div class="ikan" style="top:24px;animation-delay:-8s;animation-duration:9s;font-size:24px">&#128033;</div>
+  <div class="papan glass"><b id="sehat">Memeriksa kolam...</b><span id="saran"></span></div>
+</div>
+<div class="grid">
+  <div class="card glass">&#127777;&#65039; Suhu<div class="cincin" id="csuhu"><div><b id="suhu">--</b><small>&deg;C</small></div></div><span class="lencana" id="ksuhu">...</span></div>
+  <div class="card glass">&#128167; Lembap<div class="cincin" id="clembap"><div><b id="lembap">--</b><small>%</small></div></div><span class="lencana">Udara</span></div>
+  <div class="card glass">&#127754; Keruh<div class="cincin" id="cntu"><div><b id="ntu">--</b><small>NTU</small></div></div><span class="lencana" id="kntu">...</span></div>
+</div>
+<div class="box glass">
+  <h3>&#127869;&#65039; Waktu Makan Ikan</h3>
+  <div class="tengah">
+    <div class="cincin" id="cpakan"><div><b id="jam">--:--</b><small>sekarang</small></div></div>
+    <div>
+      <small>Makan berikutnya</small>
+      <div class="besar" id="next">--</div>
+      <div id="sisa" style="font-size:13px"></div>
+      <div style="margin-top:8px"><span class="lencana" id="stat">--</span></div>
+    </div>
+  </div>
+  <button class="utama" onclick="kirim('/feed')">&#127860; BERI PAKAN SEKARANG</button>
+</div>
+<div class="box glass">
+  <h3>&#9200; Atur Jam Pakan</h3>
+  <div class="chips" id="chips"></div>
+  <div class="baris"><input type="time" id="baru"><button onclick="tambah()">+ Tambah</button></div>
+  <div class="baris">Lama katup terbuka<select id="dur" onchange="simpan(D.jadwal)"></select></div>
+  <div style="font-size:11px;margin-top:10px">Ketuk jam untuk menghapus. Maksimal 6 jadwal.</div>
+</div>
+<div class="box glass">
+  <h3>&#128200; Grafik 5 Menit Terakhir</h3>
+  <canvas id="g"></canvas>
+  <div class="leg">
+    <span style="color:#c2410c">&#9632; Suhu (&deg;C)</span>
+    <span style="color:#1d4ed8">&#9632; Lembap (%)</span>
+    <span style="color:#047857">&#9632; Keruh (NTU)</span>
+  </div>
+  <div style="font-size:11px;text-align:center">Kiri: suhu dan lembap. Kanan: NTU. Garis putus: batas keruh.</div>
+</div>
+<div class="box glass">
+  <h3>&#128203; Info Kolam</h3>
+  <div class="info">
+    <div><i>&#128031;</i>Pakan terakhir<b id="last">--</b></div>
+    <div><i>&#128202;</i>Otomatis / manual<b id="hitung">--</b></div>
+    <div><i>&#128682;</i>Katup pakan<b id="servo">--</b></div>
+    <div><i>&#128276;</i>Buzzer<b id="buz">--</b></div>
+    <div><i>&#128161;</i>LED suhu / keruh<b id="led">--</b></div>
+    <div><i>&#9889;</i>Tegangan sensor<b id="volt">--</b></div>
+    <div><i>&#9201;&#65039;</i>Alat menyala<b id="up">--</b></div>
+    <div><i>&#127777;&#65039;</i>Suhu ideal<b id="bsuhu">--</b></div>
+    <div><i>&#128269;</i>Batas keruh<b id="bntu">--</b></div>
+  </div>
+</div>
+<div class="box glass">
+  <h3>&#127777;&#65039; Kalibrasi Suhu</h3>
+  <div style="font-size:12px">Isi angka dari termometer lain yang diletakkan di samping sensor.</div>
+  <div class="baris"><input type="text" inputmode="decimal" id="tasli" placeholder="contoh 28.5"><button onclick="kalibSuhu(el('tasli').value)">Simpan</button><button onclick="kalibSuhu('reset')">Reset</button></div>
+  <div style="font-size:11px;margin-top:10px" id="isuhu"></div>
+</div>
+<div class="box glass">
+  <h3>&#129514; Kalibrasi Sensor Keruh</h3>
+  <div style="font-size:12px">Celupkan sensor, tunggu 10 detik, lalu tekan tombol yang sesuai.</div>
+  <div class="baris"><button style="flex:1" onclick="kalib('jernih')">&#128167; Ini air jernih</button><button style="flex:1" onclick="kalib('keruh')">&#127786; Ini batas keruh</button></div>
+  <div style="font-size:11px;margin-top:10px" id="ikalib"></div>
+</div>
+<div class="box glass">
+  <h3>&#128229; Data Sensor</h3>
+  <div style="font-size:12px">Satu baris per menit, sampai 24 jam terakhir.</div>
+  <button class="utama" style="background:linear-gradient(135deg,#10b981,#047857);border-color:#6ee7b7" onclick="unduh()">&#11015;&#65039; DOWNLOAD EXCEL</button>
+</div>
+<div class="box glass">
+  <button style="width:100%" id="tlog" onclick="bukaLog()">&#128340; Lihat Riwayat Kejadian</button>
+  <div id="log" style="display:none;margin-top:8px"></div>
+</div>
+</div>
+<script>
+var D=null;
+for(var n=1;n<=10;n++)el('dur').add(new Option(n+' detik',n));
+function el(i){return document.getElementById(i)}
+function isi(i,t){el(i).textContent=t}
+function dua(n){return (n<10?'0':'')+n}
+function lama(s){
+  var j=Math.floor(s/3600),m=Math.floor(s%3600/60),d=s%60;
+  if(j)return j+' jam '+m+' mnt';
+  return (m?m+' mnt ':'')+d+' dtk';
+}
+function jamHP(){return Math.floor(Date.now()/1000)-new Date().getTimezoneOffset()*60}
+function ambil(u){return fetch(u,{cache:'no-store'})}
+function kirim(u){ambil(u).then(muat).catch(gagal)}
+function gagal(){isi('konek','\ud83d\udd34 Koneksi terputus, mencoba lagi...')}
+function simpan(list){
+  if(!D)return;
+  kirim('/jadwal?dur='+el('dur').value+'&list='+list.join(','));
+}
+function tambah(){
+  var v=el('baru').value.slice(0,5);
+  if(!D||!v||D.jadwal.indexOf(v)>=0)return;
+  if(D.jadwal.length>=6){alert('Maksimal 6 jadwal');return}
+  simpan(D.jadwal.concat(v).sort());
+}
+function hapus(j){
+  if(confirm('Hapus jadwal '+j+'?'))simpan(D.jadwal.filter(function(x){return x!==j}));
+}
+function cincin(i,persen,warna){
+  var s=el(i).style;
+  s.setProperty('--p',Math.max(0,Math.min(100,persen))+'%');
+  s.setProperty('--w',warna);
+}
+function lencana(i,teks,awas){isi(i,teks);el(i).className='lencana'+(awas?' awas':'')}
+// porsi waktu tunggu yang sudah lewat, dari jadwal sebelumnya ke berikutnya
+function majuPakan(d){
+  if(d.sisa===null)return 0;
+  var t=d.jadwal.map(function(j){return j.slice(0,2)*3600+j.slice(3)*60});
+  var i=d.jadwal.indexOf(d.berikut);
+  var jeda=(t[i]-t[(i+t.length-1)%t.length]+86400)%86400||86400;
+  return 100-d.sisa/jeda*100;
+}
+function ikon(t){
+  if(t.indexOf('Pakan')===0)return '\ud83c\udf7d\ufe0f';
+  if(t.indexOf('Air')===0)return '\ud83d\udca7';
+  if(t.indexOf('Suhu')===0)return '\ud83c\udf21\ufe0f';
+  return '\u23f0';
+}
+function muat(){
+  return ambil('/data').then(function(r){return r.json()}).then(function(d){
+    D=d;
+    if(d.jam===null||Math.abs(d.jam-jamHP())>30){ambil('/settime?t='+jamHP()).catch(gagal)}
+    isi('konek','\ud83d\udfe2 Terhubung ke ESP32');
+    var ada=d.suhu!==null,keruh=!!d.led_keruh,panas=!!d.led_suhu;
+    isi('suhu',ada?d.suhu.toFixed(1):'--');
+    isi('lembap',ada?d.lembap.toFixed(0):'--');
+    isi('ntu',d.ntu);
+    cincin('csuhu',ada?d.suhu*2:0,panas?'#e11d48':'#f97316');
+    cincin('clembap',ada?d.lembap:0,'#2563eb');
+    cincin('cntu',d.ntu/5,keruh?'#a16207':'#10b981');
+    lencana('ksuhu',!ada?'Error':(panas?'Bahaya':'Normal'),!ada||panas);
+    lencana('kntu',keruh?'Keruh':'Jernih',keruh);
+    el('kolam').className='kolam'+(keruh?' keruh':'');
+    var s=[];
+    if(!ada)s.push('periksa sensor DHT22');
+    if(panas)s.push(d.suhu>d.smax?'suhu terlalu panas':'suhu terlalu dingin');
+    if(keruh)s.push('ganti atau saring air');
+    isi('sehat',s.length?'\u26a0\ufe0f Kolam perlu perhatian':'\u2705 Kolam sehat');
+    isi('saran',s.length?'Saran: '+s.join(', '):'Air jernih dan suhu nyaman untuk ikan');
+    if(d.jam!==null){var x=d.jam%86400;isi('jam',dua(Math.floor(x/3600))+':'+dua(Math.floor(x%3600/60)))}
+    isi('next',d.berikut===null?'--':'Pukul '+d.berikut);
+    isi('sisa',d.sisa===null?'':lama(d.sisa)+' lagi');
+    lencana('stat',d.status,d.status.indexOf('TUNDA')===0);
+    cincin('cpakan',majuPakan(d),'#f97316');
+    isi('last',d.lalu===null?'Belum ada':lama(d.lalu)+' lalu');
+    isi('hitung',d.auto+' / '+d.manual+' kali');
+    var c=el('chips');c.innerHTML='';
+    if(!d.jadwal.length)c.textContent='Belum ada jadwal';
+    d.jadwal.forEach(function(j){
+      var b=document.createElement('button');
+      b.textContent=j+' \u00d7';b.onclick=function(){hapus(j)};c.appendChild(b);
+    });
+    if(document.activeElement!==el('dur'))el('dur').value=d.durasi;
+    isi('volt',d.volt.toFixed(2)+' V');
+    isi('bsuhu',d.smin+' - '+d.smax+' \u00b0C');
+    isi('bntu',d.batas+' NTU');
+    isi('buz',d.led_suhu?'Berbunyi':'Diam');
+    isi('isuhu',d.mentah===null?'Sensor belum terbaca':'Sensor '+d.mentah.toFixed(1)+' | koreksi '+d.koreksi.toFixed(1)+' | dipakai '+d.suhu.toFixed(1)+' (\u00b0C)');
+    isi('ikalib','Sekarang '+d.volt.toFixed(2)+' V | jernih '+d.vj.toFixed(2)+' V | batas keruh '+d.vk.toFixed(2)+' V');
+    isi('led',(d.led_suhu?'ON':'OFF')+' / '+(d.led_keruh?'ON':'OFF'));
+    isi('servo',d.buka?'Terbuka':'Tertutup');
+    isi('up',lama(d.up));
+    var L=el('log');L.innerHTML='';
+    if(!d.log.length)L.textContent='Belum ada kejadian';
+    d.log.forEach(function(k){
+      var r=document.createElement('div');r.className='log';
+      [['i',ikon(k[1])],['b',k[1]],['span',lama(d.up-k[0])+' lalu']].forEach(function(a){
+        var e=document.createElement(a[0]);e.textContent=a[1];r.appendChild(e);
+      });
+      L.appendChild(r);
+    });
+    gambar();
+  }).catch(gagal);
+}
+function kalib(m){
+  if(!confirm(m==='jernih'?'Sensor sudah di air JERNIH?':'Sensor sudah di air yang dianggap BATAS KERUH?'))return;
+  ambil('/kalibrasi?mode='+m).then(function(r){return r.text()}).then(function(t){alert(t);muat()}).catch(gagal);
+}
+function kalibSuhu(v){
+  v=v.trim().replace(',','.');
+  if(!v){alert('Isi suhunya dulu');return}
+  ambil('/kalibsuhu?t='+v).then(function(r){return r.text()}).then(function(t){alert(t);el('tasli').value='';muat()}).catch(gagal);
+}
+function bukaLog(){
+  var L=el('log'),buka=L.style.display==='none';
+  L.style.display=buka?'block':'none';
+  isi('tlog',(buka?'\ud83d\udd3c Sembunyikan':'\ud83d\udd52 Lihat')+' Riwayat Kejadian');
+}
+// ---- membuat file .xlsx langsung di browser (tanpa internet) ----
+function crc32(b){
+  var c=-1,i,k;
+  for(i=0;i<b.length;i++){c^=b[i];for(k=0;k<8;k++)c=(c>>>1)^(0xEDB88320&-(c&1))}
+  return (c^-1)>>>0;
+}
+function zip(files){
+  var enc=new TextEncoder(),isi_=[],pusat=[],pos=0,pjg=0;
+  function le(a){
+    var o=[];a.forEach(function(p){for(var i=0;i<p[1];i++)o.push((p[0]>>>(8*i))&255)});
+    return new Uint8Array(o);
+  }
+  files.forEach(function(f){
+    var n=enc.encode(f[0]),d=enc.encode(f[1]),c=crc32(d);
+    var inti=[[20,2],[0,2],[0,2],[0,2],[33,2],[c,4],[d.length,4],[d.length,4],[n.length,2],[0,2]];
+    var h=le([[0x04034b50,4]].concat(inti));
+    var p=le([[0x02014b50,4],[20,2]].concat(inti,[[0,2],[0,2],[0,2],[0,4],[pos,4]]));
+    isi_.push(h,n,d);pusat.push(p,n);
+    pos+=h.length+n.length+d.length;pjg+=p.length+n.length;
+  });
+  var e=le([[0x06054b50,4],[0,4],[files.length,2],[files.length,2],[pjg,4],[pos,4],[0,2]]);
+  return new Blob(isi_.concat(pusat,[e]),{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+function buatExcel(csv){
+  var X='<?xml version="1.0" encoding="UTF-8"?>';
+  var NS='http://schemas.openxmlformats.org/';
+  var R=NS+'officeDocument/2006/relationships';
+  var T='application/vnd.openxmlformats-officedocument.spreadsheetml.';
+  function teks(v){return '<c t="inlineStr" s="2"><is><t>'+v+'</t></is></c>'}
+  function angka(v,g){return v===''?'<c/>':'<c'+(g?' s="'+g+'"':'')+'><v>'+v+'</v></c>'}
+  var baris='<row>'+['Waktu','Suhu (C)','Kelembapan (%)','Kekeruhan (NTU)','Tegangan (V)'].map(teks).join('')+'</row>';
+  csv.trim().split(String.fromCharCode(10)).forEach(function(l){
+    var a=l.split(',');
+    baris+='<row>'+angka(a[0]/86400+25569,1)+angka(a[1])+angka(a[2])+angka(a[3])+angka(a[4])+'</row>';
+  });
+  return zip([
+    ['[Content_Types].xml',X+'<Types xmlns="'+NS+'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="'+T+'sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="'+T+'worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="'+T+'styles+xml"/></Types>'],
+    ['_rels/.rels',X+'<Relationships xmlns="'+NS+'package/2006/relationships"><Relationship Id="rId1" Type="'+R+'/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+    ['xl/workbook.xml',X+'<workbook xmlns="'+NS+'spreadsheetml/2006/main" xmlns:r="'+R+'"><sheets><sheet name="Data Sensor" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+    ['xl/_rels/workbook.xml.rels',X+'<Relationships xmlns="'+NS+'package/2006/relationships"><Relationship Id="rId1" Type="'+R+'/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="'+R+'/styles" Target="styles.xml"/></Relationships>'],
+    ['xl/styles.xml',X+'<styleSheet xmlns="'+NS+'spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="dd/mm/yyyy hh:mm:ss"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="3"><xf/><xf numFmtId="164" applyNumberFormat="1"/><xf fontId="1" applyFont="1"/></cellXfs></styleSheet>'],
+    ['xl/worksheets/sheet1.xml',X+'<worksheet xmlns="'+NS+'spreadsheetml/2006/main"><cols><col min="1" max="1" width="22" customWidth="1"/><col min="2" max="5" width="18" customWidth="1"/></cols><sheetData>'+baris+'</sheetData></worksheet>']
+  ]);
+}
+function unduh(){
+  ambil('/settime?t='+jamHP()).then(function(){return ambil('/export')}).then(function(r){return r.text()}).then(function(csv){
+    if(!csv.trim()){alert('Belum ada data, tunggu sebentar');return}
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(buatExcel(csv));
+    a.download='data_kolam_'+new Date(jamHP()*1000).toISOString().slice(0,10)+'.xlsx';
+    document.body.appendChild(a);a.click();a.remove();
+  }).catch(gagal);
+}
+function gambar(){
+  if(!D)return;
+  var c=el('g'),r=window.devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;
+  c.width=W*r;c.height=H*r;
+  var x=c.getContext('2d');x.scale(r,r);
+  var L=28,R=36,T=10,B=20,w=W-L-R,h=H-T-B,h_=D.riwayat;
+  var maks=500;
+  h_.forEach(function(p){if(p[3]>maks)maks=Math.ceil(p[3]/500)*500});
+  x.font='10px sans-serif';x.lineWidth=1;
+  for(var i=0;i<=4;i++){
+    var y=T+h-h*i/4;
+    x.strokeStyle='rgba(8,59,92,.15)';x.beginPath();x.moveTo(L,y);x.lineTo(L+w,y);x.stroke();
+    x.fillStyle='#083b5c';
+    x.textAlign='right';x.fillText(i*25,L-4,y+3);
+    x.textAlign='left';x.fillText(maks*i/4,L+w+4,y+3);
+  }
+  var yb=T+h-h*D.batas/maks;
+  x.setLineDash([5,4]);x.strokeStyle='#047857';
+  x.beginPath();x.moveTo(L,yb);x.lineTo(L+w,yb);x.stroke();x.setLineDash([]);
+  if(!h_.length)return;
+  var akhir=h_[h_.length-1][0],awal=akhir-300;
+  function px(t){return L+w*(t-awal)/300}
+  [[1,100,'#c2410c'],[2,100,'#1d4ed8'],[3,maks,'#047857']].forEach(function(s){
+    x.strokeStyle=s[2];x.fillStyle=s[2];x.lineWidth=2;x.beginPath();
+    var putus=true;
+    h_.forEach(function(p){
+      if(p[s[0]]===null){putus=true;return}
+      var a=px(p[0]),b=T+h-h*Math.max(0,Math.min(p[s[0]],s[1]))/s[1];
+      if(putus)x.moveTo(a,b);else x.lineTo(a,b);
+      putus=false;
+    });
+    x.stroke();
+    var q=h_[h_.length-1];
+    if(q[s[0]]!==null){
+      x.beginPath();x.arc(px(q[0]),T+h-h*Math.max(0,Math.min(q[s[0]],s[1]))/s[1],3,0,7);x.fill();
+    }
+  });
+  x.fillStyle='#083b5c';
+  x.textAlign='left';x.fillText('-5 mnt',L,H-6);
+  x.textAlign='right';x.fillText('sekarang',L+w,H-6);
+}
+window.onresize=gambar;
+function ulang(){muat().then(function(){setTimeout(ulang,2000)})}
+ulang();
+</script>
+</body>
+</html>

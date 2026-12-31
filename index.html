@@ -32,7 +32,7 @@ h3{margin:0 0 12px;font-size:15px}
 .papan{position:absolute;left:12px;right:12px;bottom:12px;padding:10px 14px;border-radius:20px}
 .papan b{display:block;font-size:17px}
 .papan span{font-size:12px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-bottom:14px}
 .card{padding:12px 4px;text-align:center;font-size:12px;font-weight:700;border-radius:24px}
 .cincin{width:82px;height:82px;margin:8px auto;border-radius:50%;display:flex;align-items:center;justify-content:center;background:conic-gradient(var(--w,#0ea5e9) var(--p,0%),rgba(8,59,92,.12) 0)}
 .cincin div{width:66px;height:66px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:18px}
@@ -76,7 +76,8 @@ canvas{width:100%;height:240px;display:block}
   <div class="papan glass"><b id="sehat">Memeriksa kolam...</b><span id="saran"></span></div>
 </div>
 <div class="grid">
-  <div class="card glass">&#127777;&#65039; Suhu<div class="cincin" id="csuhu"><div><b id="suhu">--</b><small>&deg;C</small></div></div><span class="lencana" id="ksuhu">...</span></div>
+  <div class="card glass">&#127777;&#65039; Suhu Air<div class="cincin" id="csuhu"><div><b id="suhu">--</b><small>&deg;C</small></div></div><span class="lencana" id="ksuhu">...</span></div>
+  <div class="card glass">&#127780;&#65039; Udara<div class="cincin" id="cudara"><div><b id="udara">--</b><small>&deg;C</small></div></div><span class="lencana">Sekitar</span></div>
   <div class="card glass">&#128167; Lembap<div class="cincin" id="clembap"><div><b id="lembap">--</b><small>%</small></div></div><span class="lencana">Udara</span></div>
   <div class="card glass">&#127754; Keruh<div class="cincin" id="cntu"><div><b id="ntu">--</b><small>NTU</small></div></div><span class="lencana" id="kntu">...</span></div>
 </div>
@@ -104,7 +105,7 @@ canvas{width:100%;height:240px;display:block}
   <h3>&#128200; Grafik 5 Menit Terakhir</h3>
   <canvas id="g"></canvas>
   <div class="leg">
-    <span style="color:#c2410c">&#9632; Suhu (&deg;C)</span>
+    <span style="color:#c2410c">&#9632; Suhu air (&deg;C)</span>
     <span style="color:#1d4ed8">&#9632; Lembap (%)</span>
     <span style="color:#047857">&#9632; Keruh (NTU)</span>
   </div>
@@ -230,10 +231,12 @@ function muat(){
     isi('konek','\ud83d\udfe2 Terhubung ke ESP32');
     var ada=d.suhu!==null,keruh=!!d.led_keruh,panas=!!d.led_suhu;
     isi('suhu',ada?d.suhu.toFixed(1):'--');
-    isi('lembap',ada?d.lembap.toFixed(0):'--');
+    isi('udara',d.udara!=null?d.udara.toFixed(1):'--');
+    cincin('cudara',(d.udara||0)*2,'#d97706');
+    isi('lembap',d.lembap!==null?d.lembap.toFixed(0):'--');
     isi('ntu',d.ntu);
     cincin('csuhu',ada?d.suhu*2:0,panas?'#e11d48':'#f97316');
-    cincin('clembap',ada?d.lembap:0,'#2563eb');
+    cincin('clembap',d.lembap||0,'#2563eb');
     cincin('cntu',d.ntu/5,keruh?'#a16207':'#10b981');
     lencana('ksuhu',!ada?'Error':(panas?'Bahaya':'Normal'),!ada||panas);
     lencana('kntu',keruh?'Keruh':'Jernih',keruh);

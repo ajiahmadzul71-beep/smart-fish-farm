@@ -77,7 +77,7 @@ canvas{width:100%;height:240px;display:block}
 </div>
 <div class="grid">
   <div class="card glass">&#127777;&#65039; Suhu Air<div class="cincin" id="csuhu"><div><b id="suhu">--</b><small>&deg;C</small></div></div><span class="lencana" id="ksuhu">...</span></div>
-  <div class="card glass">&#127780;&#65039; Udara<div class="cincin" id="cudara"><div><b id="udara">--</b><small>&deg;C</small></div></div><span class="lencana">Sekitar</span></div>
+  <div class="card glass">&#127780;&#65039; Suhu Sekitar<div class="cincin" id="cudara"><div><b id="udara">--</b><small>&deg;C</small></div></div><span class="lencana">DHT22</span></div>
   <div class="card glass">&#128167; Lembap<div class="cincin" id="clembap"><div><b id="lembap">--</b><small>%</small></div></div><span class="lencana">Udara</span></div>
   <div class="card glass">&#127754; Keruh<div class="cincin" id="cntu"><div><b id="ntu">--</b><small>NTU</small></div></div><span class="lencana" id="kntu">...</span></div>
 </div>
@@ -242,7 +242,7 @@ function muat(){
     lencana('kntu',keruh?'Keruh':'Jernih',keruh);
     el('kolam').className='kolam'+(keruh?' keruh':'');
     var s=[];
-    if(!ada)s.push('periksa sensor DHT22');
+    if(!ada)s.push('periksa sensor DS18B20');
     if(panas)s.push(d.suhu>d.smax?'suhu terlalu panas':'suhu terlalu dingin');
     if(keruh)s.push('ganti atau saring air');
     isi('sehat',s.length?'\u26a0\ufe0f Kolam perlu perhatian':'\u2705 Kolam sehat');

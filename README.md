@@ -1,4 +1,4 @@
-# smart-fish-farm
+# smart-fish-farm (budidaya ikan cerdas)
 Aji sayang mama, 
 Aris sayang mama, 
 Amin sayang mama, 
